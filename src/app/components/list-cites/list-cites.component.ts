@@ -12,7 +12,6 @@ import {
   toObservable,
   toSignal,
 } from "@angular/core/rxjs-interop";
-import { Title } from "@angular/platform-browser";
 import { RouterLink } from "@angular/router";
 import {
   ReplaySubject,
@@ -124,14 +123,13 @@ export class ListCitesComponent extends BasePaginatedComponent {
       takeUntilDestroyed(),
     ),
   );
+  protected override itemsPerPage = 12;
 
   // eslint-disable-next-line prettier/prettier
   constructor() {
     super();
-    const device = this.device;
 
-    this.itemsPerPage = 12;
-    if (device.isMobile()) {
+    if (this.device.isMobile()) {
       this.itemsPerPage = 4;
     }
   }

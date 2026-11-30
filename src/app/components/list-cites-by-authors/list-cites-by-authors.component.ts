@@ -64,7 +64,6 @@ export class ListCitesByAuthorsComponent
   extends BasePaginatedComponent
 {
   citeService = inject(Cites);
-  protected title = inject(Title);
   protected device = inject(Device);
 
   @Input({ required: true })
@@ -100,14 +99,9 @@ export class ListCitesByAuthorsComponent
     takeUntilDestroyed(),
   );
 
-  /** Inserted by Angular inject() migration for backwards compatibility */
-  constructor(...args: unknown[]);
-
   constructor() {
     super();
     const device = this.device;
-
-    this.title.setTitle('Citations - Liste des citations');
     this.itemsPerPage = 10;
     if (device.isMobile()) {
       this.itemsPerPage = 4;

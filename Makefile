@@ -21,7 +21,7 @@ e2e:
 	docker run -it --rm -w /app -v $(CUR_DIR):/app $(CONTAINER_NAME) npx playwright test
 
 start:
-	docker run -it --rm -w /app -p 4200:4200  -v $(CUR_DIR):/app $(CONTAINER_NAME) npm run start
+	docker run -it --rm -w /app -p 4200:4200  -v $(CUR_DIR):/app $(CONTAINER_NAME) npm run start -- --host 0.0.0.0
 
 clean:
 	rm -rf .angular/cache/*

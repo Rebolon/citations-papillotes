@@ -13,6 +13,11 @@ const serverConfig: ApplicationConfig = {
 
 export const config = mergeApplicationConfig(appConfig, serverConfig);
 
-// mock for prerender
-// @ts-ignore
-global.navigator = {};
+// mock for prerender (Node 21+ exposes a read-only globalThis.navigator)
+if (!("navigator" in globalThis)) {
+  Object.defineProperty(globalThis, "navigator", {
+    value: {},
+    configurable: true,
+    writable: true,
+  });
+}

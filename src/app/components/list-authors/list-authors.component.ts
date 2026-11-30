@@ -73,8 +73,9 @@ import { LinkCitesByAuthorComponent } from "../link-cites-by-author/link-cites-b
       <ul class="list-none">
         @for (item of displayedPaginatedAuthors(); track item.getName()) {
           <li class="p-1">
-            <app-link-cites-by-author
-              [author]="item.getName()"><small>({{ item.getCount() }})</small></app-link-cites-by-author>
+            <app-link-cites-by-author [author]="item.getName()"
+              ><small>({{ item.getCount() }})</small></app-link-cites-by-author
+            >
           </li>
         }
       </ul>
@@ -144,9 +145,7 @@ export class ListAuthorsComponent extends BasePaginatedComponent {
 
   constructor() {
     super();
-    const device = this.device;
-
-    if (device.isMobile()) {
+    if (this.device.isMobile()) {
       this.itemsPerPage = 8;
     }
 
