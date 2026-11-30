@@ -1,0 +1,23 @@
+# --- Stage 1 : build Angular ---
+# La sortie va dans docs/citations/browser (outputPath configuré dans angular.json).
+FROM node:lts-alpine AS build
+
+WORKDIR /app
+
+# package*.json d'abord pour profiter du cache Docker (npm ci refait uniquement
+# si les dépendances changent). npm ci : installation exacte depuis le lockfile.
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build -- --configuration production
+
+# --- Stage 2 : nginx statique ---
+# L'app est prérendue (ng prerender) : nginx sert les pages HTML générées et
+# retombe sur index.html pour les routes SPA non prérendues (cf. nginx.prod.conf).
+FROM nginx:alpine
+
+COPY nginx.prod.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/docs/citations/browser /usr/share/nginx/html
+
+EXPOSE 80

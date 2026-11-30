@@ -1,0 +1,18 @@
+# Stack de production sur le DS224+ : un seul service (nginx + build Angular).
+# Le reverse-proxy Synology proxifie tout vers ce conteneur.
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    image: citations-papillotes:latest
+    container_name: citations-papillotes
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

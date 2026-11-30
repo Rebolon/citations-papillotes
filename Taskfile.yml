@@ -1,0 +1,58 @@
+version: "3"
+
+vars:
+  SUDO: '' # Modifiez en 'sudo' si nécessaire sur Synology
+  # Détection automatique de la commande compose (Synology vs PC)
+  DOCKER_COMPOSE:
+    sh: docker-compose version >/dev/null 2>&1 && echo "docker-compose" || echo "docker compose"
+
+tasks:
+  start:
+    desc: Démarre l'application via Docker Compose
+    cmds:
+      - "{{.SUDO}} {{.DOCKER_COMPOSE}} up -d"
+
+  stop:
+    desc: Arrête l'application
+    cmds:
+      - "{{.SUDO}} {{.DOCKER_COMPOSE}} down"
+
+  restart:
+    desc: Redémarre l'application (utile après un build)
+    cmds:
+      - task: stop
+      - task: start
+
+  status:
+    desc: Affiche l'état des services
+    cmds:
+      - "{{.SUDO}} {{.DOCKER_COMPOSE}} ps"
+
+  logs:
+    desc: Affiche les logs du conteneur
+    cmds:
+      - "{{.SUDO}} {{.DOCKER_COMPOSE}} logs -f web"
+
+  build-and-start:
+    desc: Construit l'image Docker et redémarre l'application
+    cmds:
+      - "{{.SUDO}} {{.DOCKER_COMPOSE}} up -d --build"
+
+  # --no-cache : l'image base node:lts-alpine flotte (Node passe à 22, 23…),
+  # on repart donc propre pour être sûr que le build utilise l'image à jour.
+  build-and-start-nocache:
+    desc: Rebuild sans cache Docker puis redémarre
+    cmds:
+      - "{{.SUDO}} {{.DOCKER_COMPOSE}} build --no-cache"
+      - task: start
+
+  update:
+    desc: Met à jour l'application (git pull + rebuild Docker) sur le Synology
+    cmds:
+      - git pull
+      - task: build-and-start
+
+  doctor:
+    desc: Analyse de l'application Angular
+    cmds:
+      - npx -y angular-doctor@latest .
