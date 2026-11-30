@@ -1,5 +1,7 @@
-# Stack de production sur le DS224+ : un seul service (nginx + build Angular).
-# Le reverse-proxy Synology proxifie tout vers ce conteneur.
+# Stack de production sur le DS224+ : un seul service (nginx TLS + build Angular).
+# Le wildcard *.rhone-web.fr est monté depuis ./certs (fullchain.pem + privkey.pem).
+# Sur Synology, les certificats DSM vivent dans
+# /usr/syno/etc/certificate/_archive/<id>/ — adapter le volume si besoin.
 services:
   web:
     build:
@@ -9,7 +11,10 @@ services:
     container_name: citations-papillotes
     restart: unless-stopped
     ports:
-      - "8081:80"
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
       interval: 30s
