@@ -17,6 +17,9 @@ RUN npm run build -- --configuration production
 # retombe sur index.html pour les routes SPA non prérendues (cf. nginx.prod.conf).
 FROM nginx:alpine
 
+# nginx.conf remplace la conf stock : réglages http globaux (gzip étendu,
+# open_file_cache…). nginx.prod.conf est inclus via conf.d/.
+COPY nginx.conf /etc/nginx/nginx.conf
 COPY nginx.prod.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/docs/citations/browser /usr/share/nginx/html
 
