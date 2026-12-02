@@ -1,7 +1,7 @@
-# Stack de production sur le DS224+ : un seul service (nginx TLS + build Angular).
-# Le wildcard *.rhone-web.fr est monté depuis ./certs (fullchain.pem + privkey.pem).
-# Sur Synology, les certificats DSM vivent dans
-# /usr/syno/etc/certificate/_archive/<id>/ — adapter le volume si besoin.
+# Stack de production sur le DS224+ : un seul service (nginx + build Angular).
+# TLS terminé par le reverse-proxy DSM (wildcard *.rhone-web.fr) — pas de
+# certificat dans le conteneur (modèle allergy-track, cf. nginx.prod.conf).
+# DSM : entrée reverse-proxy https://citations.rhone-web.fr -> http://localhost:8081
 services:
   web:
     build:
@@ -10,14 +10,8 @@ services:
     image: citations-papillotes:latest
     container_name: citations-papillotes
     restart: unless-stopped
-    # 80/443 sont occupés par DSM sur le NAS : on expose 8081 (HTTP) et 8443
-    # (HTTPS, TLS terminé par le conteneur). Le reverse-proxy DSM redirige
-    # citations.rhone-web.fr vers ces ports (pass TCP ou proxy HTTPS).
     ports:
       - "8081:80"
-      - "8443:443"
-    volumes:
-      - ./certs:/etc/nginx/certs:ro
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
       interval: 30s
